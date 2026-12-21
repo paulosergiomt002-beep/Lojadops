@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#111111">
+<title>LOJADOPS | Loja digital</title>
+<style>
+:root{--bg:#0b0b0d;--panel:#171719;--orange:#ff6a22;--white:#f7f7f7;--muted:#b8b8bd}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--white);font-family:Arial,Helvetica,sans-serif;line-height:1.5}
+header{padding:20px 6%;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #29292d}
+.logo{font-size:25px;font-weight:900;letter-spacing:1px}.logo span{color:var(--orange)}
+nav a{color:#eee;text-decoration:none;margin-left:18px;font-size:14px}
+.hero{padding:70px 6% 55px;background:radial-gradient(ellipse at 80% 20%,#49200f 0%,#171114 35%,#0b0b0d 72%)}
+.tag{display:inline-block;color:#ff9a68;border:1px solid #713b22;border-radius:30px;padding:6px 12px;font-size:12px;font-weight:bold}
+h1{font-size:clamp(38px,7vw,66px);line-height:1.05;max-width:720px;margin:20px 0}
+h1 span{color:var(--orange)}.hero p{color:#d0cdd0;max-width:580px;font-size:17px}
+.btn{display:inline-block;background:var(--orange);color:#17100c;text-decoration:none;font-weight:bold;padding:14px 22px;border-radius:9px;margin-top:15px}
+section{padding:48px 6%}.section-title{font-size:28px;margin:0 0 8px}.muted{color:var(--muted)}
+.card{margin-top:24px;max-width:520px;background:var(--panel);border:1px solid #333338;border-radius:16px;padding:26px}
+.product-label{color:#ff9a68;font-weight:bold;font-size:12px;letter-spacing:1px}
+.price{font-size:38px;font-weight:900;margin:12px 0}.price small{font-size:14px;color:var(--muted);font-weight:normal}
+ul{padding-left:20px;color:#dedee2}li{margin:8px 0}
+.notice{background:#21170f;border:1px solid #70401f;border-radius:10px;padding:14px;color:#f1d2bd;font-size:13px;margin-top:18px}
+footer{border-top:1px solid #29292d;padding:24px 6%;color:#aaa;font-size:13px}
+@media(max-width:600px){header{align-items:flex-start;gap:12px;flex-direction:column}nav a{margin:0 14px 0 0}.hero{padding-top:52px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">LOJA<span>DOPS</span></div>
+  <nav><a href="#produto">Produto</a><a href="#suporte">Suporte</a></nav>
+</header>
+<main>
+<section class="hero">
+  <span class="tag">LOJA DIGITAL</span>
+  <h1>Soluções digitais com <span>praticidade.</span></h1>
+  <p>Bem-vindo à LOJADOPS. Conheça nosso produto digital e confira as informações de compatibilidade antes de contratar.</p>
+  <a class="btn" href="#produto">Conhecer produto</a>
+</section>
+<section id="produto">
+  <h2 class="section-title">Produto disponível</h2>
+  <p class="muted">Confira os detalhes antes de realizar seu pedido.</p>
+  <article class="card">
+    <div class="product-label">PRODUTO DIGITAL</div>
+    <h2>UniTV Free</h2>
+    <div class="price">R$ 100,00 <small>pagamento único, conforme condições do fornecedor</small></div>
+    <ul>
+      <li>Compatível com TV Box e celulares Android, conforme requisitos do aplicativo.</li>
+      <li>Não compatível com iPhone ou Smart TVs, conforme informação atual do vendedor.</li>
+      <li>Entrega do código de ativação por e-mail após confirmação do pagamento e liberação manual.</li>
+    </ul>
+    <div class="notice">A compra ainda não está habilitada neste site. O checkout, a confirmação de pagamento e a entrega por e-mail precisam ser configurados e testados antes do início das vendas. A oferta e a duração do acesso dependem dos termos oficiais do fornecedor.</div>
+  </article>
+</section>
+<section id="suporte">
+  <h2 class="section-title">Atendimento</h2>
+  <p class="muted">Precisa de ajuda? Entre em contato pelo canal de atendimento informado pelo responsável da loja.</p>
+  <p class="muted">E-mail de suporte: configurar antes de publicar.</p>
+</section>
+</main>
+<footer>© 2026 LOJADOPS. Todos os direitos reservados.</footer>
+</body>
+</html>
