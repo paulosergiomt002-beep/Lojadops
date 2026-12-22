@@ -3,62 +3,125 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#111111">
+<meta name="theme-color" content="#101012">
 <title>LOJADOPS | Loja digital</title>
 <style>
-:root{--bg:#0b0b0d;--panel:#171719;--orange:#ff6a22;--white:#f7f7f7;--muted:#b8b8bd}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--white);font-family:Arial,Helvetica,sans-serif;line-height:1.5}
-header{padding:20px 6%;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #29292d}
-.logo{font-size:25px;font-weight:900;letter-spacing:1px}.logo span{color:var(--orange)}
-nav a{color:#eee;text-decoration:none;margin-left:18px;font-size:14px}
-.hero{padding:70px 6% 55px;background:radial-gradient(ellipse at 80% 20%,#49200f 0%,#171114 35%,#0b0b0d 72%)}
-.tag{display:inline-block;color:#ff9a68;border:1px solid #713b22;border-radius:30px;padding:6px 12px;font-size:12px;font-weight:bold}
-h1{font-size:clamp(38px,7vw,66px);line-height:1.05;max-width:720px;margin:20px 0}
-h1 span{color:var(--orange)}.hero p{color:#d0cdd0;max-width:580px;font-size:17px}
-.btn{display:inline-block;background:var(--orange);color:#17100c;text-decoration:none;font-weight:bold;padding:14px 22px;border-radius:9px;margin-top:15px}
-section{padding:48px 6%}.section-title{font-size:28px;margin:0 0 8px}.muted{color:var(--muted)}
-.card{margin-top:24px;max-width:520px;background:var(--panel);border:1px solid #333338;border-radius:16px;padding:26px}
-.product-label{color:#ff9a68;font-weight:bold;font-size:12px;letter-spacing:1px}
-.price{font-size:38px;font-weight:900;margin:12px 0}.price small{font-size:14px;color:var(--muted);font-weight:normal}
-ul{padding-left:20px;color:#dedee2}li{margin:8px 0}
-.notice{background:#21170f;border:1px solid #70401f;border-radius:10px;padding:14px;color:#f1d2bd;font-size:13px;margin-top:18px}
-footer{border-top:1px solid #29292d;padding:24px 6%;color:#aaa;font-size:13px}
-@media(max-width:600px){header{align-items:flex-start;gap:12px;flex-direction:column}nav a{margin:0 14px 0 0}.hero{padding-top:52px}}
+:root{--bg:#101012;--panel:#1d1d22;--orange:#ff762f;--text:#f5f5f5;--muted:#bdbdc4;--line:#34343a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,Helvetica,sans-serif;line-height:1.6}
+header{padding:20px 6%;display:flex;justify-content:space-between;align-items:center;gap:20px;border-bottom:1px solid #29292e}
+.logo{font-size:25px;font-weight:900;letter-spacing:-1px}.logo span{color:var(--orange)}nav a{color:#eee;text-decoration:none;margin-left:18px}
+.hero{padding:70px 6% 55px;background:radial-gradient(ellipse at top right,#352015 0,transparent 55%)}
+.tag{display:inline-block;color:#ff9a68;font-weight:700;letter-spacing:2px}h1{font-size:clamp(38px,7vw,66px);line-height:1.08;margin:16px 0}h1 span{color:var(--orange)}
+p{margin-top:8px}.muted{color:var(--muted);font-size:17px;max-width:720px}
+.btn{display:inline-block;background:var(--orange);color:#111;text-decoration:none;font-weight:800;padding:15px 24px;border-radius:14px;margin-top:12px}
+section{padding:55px 6%}.section-title{font-size:34px;margin:0 0 12px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:24px;padding:28px;max-width:850px;margin-top:28px}
+.product-label{color:#ff9a68;font-weight:800;letter-spacing:1.5px}.card h3{font-size:30px;margin:18px 0}
+.notice{margin-top:24px;padding:16px;border:1px solid #59402f;border-radius:14px;color:#ffd2b9;background:#241912}
+.channels{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:26px}
+.channel{display:flex;align-items:center;gap:15px;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px;min-width:0}
+.channel.whatsapp{grid-column:1/-1;background:#173d2b;border-color:#28583e}
+.app-icon{width:54px;height:54px;flex:0 0 54px;border-radius:16px;display:grid;place-items:center;color:white}
+.app-icon svg{width:29px;height:29px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.whatsapp .app-icon{background:#238a50}.instagram .app-icon{background:#d72d78}.facebook .app-icon{background:#1877f2}.email .app-icon{background:#a85b2e}
+.channel-info{min-width:0;flex:1}.channel-info strong{display:block;font-size:18px}.channel-info span{display:block;color:var(--muted);font-size:13px}
+.whatsapp .channel-info span{color:#c4d8ca}
+.status{display:inline-block;white-space:nowrap;padding:5px 10px;border-radius:20px;background:#303037;color:#ddd;font-size:12px}
+footer{padding:28px 6%;border-top:1px solid #29292e;color:#92929a}
+@media(max-width:600px){header{align-items:flex-start;flex-direction:column}nav a{margin:0 14px 0 0}.hero{padding-top:50px}.card{padding:22px}.channels{grid-template-columns:1fr}.channel.whatsapp{grid-column:auto}}
+
+.movie-strip{overflow:hidden;position:relative;padding:22px 0 28px;background:linear-gradient(90deg,#17171b,#242027,#17171b);border-top:1px solid #39343a;border-bottom:1px solid #39343a}
+.movie-strip h2{text-align:center;font-size:clamp(21px,4vw,29px);margin:0 0 6px}
+.movie-strip .strip-sub{text-align:center;color:#bdbdc4;font-size:14px;margin:0 16px 18px}
+.marquee{display:flex;width:max-content;animation:film-scroll 34s linear infinite}
+.marquee-track{display:flex;gap:14px;padding-right:14px}
+.film-tile{width:150px;height:112px;flex:0 0 150px;border:1px solid #48404a;border-radius:17px;background:linear-gradient(145deg,#30232b,#17171d);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;box-shadow:0 8px 22px #0005}
+.film-tile .symbol{font-size:37px;line-height:1.1}
+.film-tile strong{font-size:13px;letter-spacing:.4px}
+@keyframes film-scroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.movie-strip:hover .marquee{animation-play-state:paused}
+@media(prefers-reduced-motion:reduce){.marquee{animation:none;transform:none}.movie-strip{overflow-x:auto}}
+
+
+.catalog-intro{max-width:760px;color:var(--muted);font-size:16px}
+.catalog-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:26px}
+.catalog-card{min-height:180px;padding:22px;border-radius:20px;border:1px solid var(--line);background:linear-gradient(145deg,#24242b,#17171c);display:flex;flex-direction:column;justify-content:space-between}
+.catalog-art{font-size:42px;line-height:1.2}
+.catalog-card h3{font-size:21px;margin:12px 0 4px}
+.catalog-card p{color:var(--muted);font-size:14px;margin:0}
+.compare-banner{margin-top:20px;padding:22px;border-radius:20px;border:1px solid #70452e;background:linear-gradient(110deg,#301b13,#21191a);display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap}
+.compare-banner strong{display:block;color:#ff9a68;font-size:clamp(20px,4vw,27px)}
+.compare-banner p{margin:4px 0 0;color:#e0c8bc}
+.compare-note{font-size:12px;color:#bdbdc4;margin-top:10px}
+.footer-row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand-mark{display:flex;align-items:center;gap:9px;color:#d8d8dc;font-size:12px;font-weight:700;letter-spacing:1px}
+.brand-x{width:38px;height:38px;display:grid;place-items:center;border-radius:12px;background:linear-gradient(145deg,#ff8b48,#e84e1b);color:#171717;font-size:27px;font-weight:900;line-height:1;box-shadow:0 5px 16px #ff762f33}
+@media(max-width:650px){.catalog-grid{grid-template-columns:1fr}.catalog-card{min-height:140px}.footer-row{align-items:flex-end}}
+
 </style>
 </head>
 <body>
-<header>
-  <div class="logo">LOJA<span>DOPS</span></div>
-  <nav><a href="#produto">Produto</a><a href="#suporte">Suporte</a></nav>
-</header>
+<header><div class="logo">LOJA<span>DOPS</span></div><nav><a href="#produto">Produto</a><a href="#suporte">Atendimento</a></nav></header>
 <main>
-<section class="hero">
-  <span class="tag">LOJA DIGITAL</span>
-  <h1>Soluções digitais com <span>praticidade.</span></h1>
-  <p>Bem-vindo à LOJADOPS. Conheça nosso produto digital e confira as informações de compatibilidade antes de contratar.</p>
-  <a class="btn" href="#produto">Conhecer produto</a>
+<section class="hero"><span class="tag">LOJA DIGITAL</span><h1>Soluções digitais com <span>praticidade.</span></h1><p class="muted">Bem-vindo à LOJADOPS. Conheça nossa vitrine e consulte as informações disponíveis.</p><a class="btn" href="#produto">Conhecer produto</a></section>
+
+<section id="catalogo">
+  <h2 class="section-title">Catálogo de entretenimento</h2>
+  <p class="catalog-intro">Explore os universos de filmes, séries e televisão em um só lugar. Esta vitrine apresenta categorias ilustrativas; títulos, programação e disponibilidade devem ser confirmados em fontes autorizadas.</p>
+  <div class="catalog-grid">
+    <article class="catalog-card"><div class="catalog-art">🎬</div><div><h3>Filmes</h3><p>Ação, comédia, terror, romance e aventura.</p></div></article>
+    <article class="catalog-card"><div class="catalog-art">📺</div><div><h3>Séries</h3><p>Drama, suspense, fantasia e ficção científica.</p></div></article>
+    <article class="catalog-card"><div class="catalog-art">📡</div><div><h3>TV</h3><p>Informações sobre canais e programação.</p></div></article>
+  </div>
+  <div class="compare-banner">
+    <div><strong>UNITV FREE — VENHA E COMPARE!</strong><p>Consulte informações sobre o serviço e sua disponibilidade.</p></div>
+    <span class="status">Área informativa</span>
+  </div>
+  <p class="compare-note">A LOJADOPS não anuncia venda, pagamento, ativação ou distribuição de códigos nesta página.</p>
 </section>
-<section id="produto">
-  <h2 class="section-title">Produto disponível</h2>
-  <p class="muted">Confira os detalhes antes de realizar seu pedido.</p>
-  <article class="card">
-    <div class="product-label">PRODUTO DIGITAL</div>
-    <h2>UniTV Free</h2>
-    <div class="price">R$ 100,00 <small>pagamento único, conforme condições do fornecedor</small></div>
-    <ul>
-      <li>Compatível com TV Box e celulares Android, conforme requisitos do aplicativo.</li>
-      <li>Não compatível com iPhone ou Smart TVs, conforme informação atual do vendedor.</li>
-      <li>Entrega do código de ativação por e-mail após confirmação do pagamento e liberação manual.</li>
-    </ul>
-    <div class="notice">A compra ainda não está habilitada neste site. O checkout, a confirmação de pagamento e a entrega por e-mail precisam ser configurados e testados antes do início das vendas. A oferta e a duração do acesso dependem dos termos oficiais do fornecedor.</div>
-  </article>
-</section>
-<section id="suporte">
-  <h2 class="section-title">Atendimento</h2>
-  <p class="muted">Precisa de ajuda? Entre em contato pelo canal de atendimento informado pelo responsável da loja.</p>
-  <p class="muted">E-mail de suporte: configurar antes de publicar.</p>
-</section>
+
+<section id="produto"><h2 class="section-title">Nossa vitrine</h2><p class="muted">Conheça as informações apresentadas. A disponibilidade e as condições de acesso devem ser confirmadas diretamente com o responsável pelo serviço.</p>
+<article class="card"><div class="product-label">APRESENTAÇÃO INFORMATIVA</div><h3>UniTV Free</h3><p class="muted">Conheça o UniTV Free. Consulte nossa equipe para obter informações sobre o serviço e sua disponibilidade.</p><div class="notice">Esta página tem caráter apenas informativo. Não há preço anunciado, compra, pagamento, ativação ou distribuição de códigos por este site.</div></article></section>
+<section id="suporte"><h2 class="section-title">Fale com a LOJADOPS</h2><p class="muted">Escolha um canal para acompanhar novidades ou entrar em contato. Nossos endereços oficiais serão adicionados em breve.</p>
+<div class="channels">
+<div class="channel whatsapp"><div class="app-icon"><svg viewBox="0 0 24 24"><path d="M20 11.5a8.4 8.4 0 0 1-12.4 7.4L3 20l1.2-4.4A8.4 8.4 0 1 1 20 11.5Z"/><path d="M8.5 8.5c.5 2.5 2.5 4.5 5 5l1.2-1.2 2 1c-.2 1.2-1.1 2-2.4 2-3.5-.3-6.5-3.3-6.8-6.8 0-1.3.8-2.2 2-2.4l1 2-1 1.4Z"/></svg></div><div class="channel-info"><strong>WhatsApp</strong><span>Atendimento direto</span></div><span class="status">Em breve</span></div>
+<div class="channel instagram"><div class="app-icon"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17.5 6.5h.01"/></svg></div><div class="channel-info"><strong>Instagram</strong><span>Acompanhe novidades</span></div><span class="status">Em breve</span></div>
+<div class="channel facebook"><div class="app-icon"><svg viewBox="0 0 24 24"><path d="M14 21v-8h3l.5-4H14V7c0-1.2.4-2 2-2h2V1.4C17.3 1.2 16.2 1 15 1c-3.2 0-5 1.9-5 5.3V9H7v4h3v8"/></svg></div><div class="channel-info"><strong>Facebook</strong><span>Visite nossa página</span></div><span class="status">Em breve</span></div>
+<div class="channel email"><div class="app-icon"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg></div><div class="channel-info"><strong>E-mail</strong><span>Atendimento por mensagem</span></div><span class="status">Em breve</span></div>
+</div></section>
 </main>
-<footer>© 2026 LOJADOPS. Todos os direitos reservados.</footer>
-</body>
-</html>
+<section class="movie-strip" aria-label="Universo de entretenimento">
+  <h2>Um universo de entretenimento</h2>
+  <p class="strip-sub">Ação, aventura, fantasia, ficção científica, comédia e muito mais.</p>
+  <div class="marquee">
+    <div class="marquee-track">
+      <div class="film-tile"><span class="symbol">🦸</span><strong>HERÓIS</strong></div>
+      <div class="film-tile"><span class="symbol">🐉</span><strong>FANTASIA</strong></div>
+      <div class="film-tile"><span class="symbol">🚀</span><strong>FICÇÃO</strong></div>
+      <div class="film-tile"><span class="symbol">🧭</span><strong>AVENTURA</strong></div>
+      <div class="film-tile"><span class="symbol">🎬</span><strong>CINEMA</strong></div>
+      <div class="film-tile"><span class="symbol">🕵️</span><strong>MISTÉRIO</strong></div>
+      <div class="film-tile"><span class="symbol">😂</span><strong>COMÉDIA</strong></div>
+      <div class="film-tile"><span class="symbol">⚔️</span><strong>AÇÃO</strong></div>
+    </div>
+    <div class="marquee-track" aria-hidden="true">
+      <div class="film-tile"><span class="symbol">🦸</span><strong>HERÓIS</strong></div>
+      <div class="film-tile"><span class="symbol">🐉</span><strong>FANTASIA</strong></div>
+      <div class="film-tile"><span class="symbol">🚀</span><strong>FICÇÃO</strong></div>
+      <div class="film-tile"><span class="symbol">🧭</span><strong>AVENTURA</strong></div>
+      <div class="film-tile"><span class="symbol">🎬</span><strong>CINEMA</strong></div>
+      <div class="film-tile"><span class="symbol">🕵️</span><strong>MISTÉRIO</strong></div>
+      <div class="film-tile"><span class="symbol">😂</span><strong>COMÉDIA</strong></div>
+      <div class="film-tile"><span class="symbol">⚔️</span><strong>AÇÃO</strong></div>
+    </div>
+  </div>
+</section>
+
+<footer><div class="footer-row">
+  <span>© 2026 LOJADOPS. Todos os direitos reservados.</span>
+  <div class="brand-mark" aria-label="Marca LOJADOPS">
+    <span class="brand-x" aria-hidden="true">X</span>
+    <span>LOJADOPS</span>
+  </div>
+</div></footer>
+</body></html>
