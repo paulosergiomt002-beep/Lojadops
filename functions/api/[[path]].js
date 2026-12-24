@@ -20,8 +20,8 @@ async function makeSession(email, secret) {
   return payload + "." + await signature(payload, secret);
 }
 async function validSession(request, env) {
-  const cookie = request.headers.get("Cookie") || "";
-  const token = cookie.split(";").map(x => x.trim()).find(x => x.startsWith("lojadops_session="))?.slice(16);
+  const cookieHeader = request.headers.get("Cookie") || "";
+  const token = cookieHeader.split(";").map(x => x.trim()).find(x => x.startsWith("lojadops_session="))?.slice("lojadops_session=".length);
   if (!token || !env.SESSION_SECRET) return false;
   const [payload, sig] = token.split(".");
   if (!payload || !sig || sig !== await signature(payload, env.SESSION_SECRET)) return false;
@@ -35,8 +35,7 @@ function cookie(value, maxAge) {
 }
 function sameOrigin(request) {
   const origin = request.headers.get("Origin");
-  if (!origin) return true;
-  return origin === new URL(request.url).origin;
+  return !origin || origin === new URL(request.url).origin;
 }
 async function body(request) {
   try { return await request.json(); } catch { return null; }
@@ -47,23 +46,21 @@ export async function onRequest({ request, env }) {
   if (!url.pathname.startsWith("/api/")) return new Response("Not found", { status: 404 });
   if (!sameOrigin(request)) return json({ error: "Origem não permitida." }, 403);
   if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: corsHeaders });
-
   const route = url.pathname.replace(/^\/api\/?/, "");
+
   if (route === "login" && request.method === "POST") {
     const data = await body(request);
     if (!env.ADMIN_EMAIL || !env.ADMIN_PASSWORD || !env.SESSION_SECRET) return json({ error: "Configuração de acesso incompleta na Cloudflare." }, 503);
-    if (!data || data.email?.toLowerCase() !== env.ADMIN_EMAIL.toLowerCase() || data.password !== env.ADMIN_PASSWORD) {
+    if (!data || typeof data.email !== "string" || typeof data.password !== "string" ||
+        data.email.toLowerCase() !== env.ADMIN_EMAIL.toLowerCase() || data.password !== env.ADMIN_PASSWORD) {
       return json({ error: "E-mail ou senha incorretos." }, 401);
     }
     const token = await makeSession(env.ADMIN_EMAIL, env.SESSION_SECRET);
     return json({ ok: true }, 200, { "Set-Cookie": cookie(token, 28800) });
   }
-  if (route === "logout" && request.method === "POST") {
-    return json({ ok: true }, 200, { "Set-Cookie": cookie("", 0) });
-  }
-  if (route === "me" && request.method === "GET") {
-    return validSession(request, env) ? json({ authenticated: true, email: env.ADMIN_EMAIL }) : json({ authenticated: false }, 401);
-  }
+  if (route === "logout" && request.method === "POST") return json({ ok: true }, 200, { "Set-Cookie": cookie("", 0) });
+  if (route === "me" && request.method === "GET") return validSession(request, env) ? json({ authenticated: true, email: env.ADMIN_EMAIL }) : json({ authenticated: false }, 401);
+
   if (!await validSession(request, env)) return json({ error: "Acesso não autorizado." }, 401);
   if (!env.DB) return json({ error: "Banco D1 ainda não está conectado ao projeto Pages." }, 503);
 
@@ -78,16 +75,16 @@ export async function onRequest({ request, env }) {
       .bind(String(d.nome).trim(), d.telefone || "", String(d.produto).trim(), d.data_inicio || null, d.data_validade || null, d.pedido || "", d.observacoes || "", d.status || "ativo").run();
     return json({ ok: true, id: result.meta?.last_row_id }, 201);
   }
-  const match = route.match(/^clientes\/(\d+)$/);
-  if (match && request.method === "PUT") {
+  const client = route.match(/^clientes\/(\d+)$/);
+  if (client && request.method === "PUT") {
     const d = await body(request);
     if (!d || !String(d.nome || "").trim() || !String(d.produto || "").trim()) return json({ error: "Nome e produto são obrigatórios." }, 400);
     await env.DB.prepare("UPDATE clientes SET nome=?,telefone=?,produto=?,data_inicio=?,data_validade=?,pedido=?,observacoes=?,status=? WHERE id=?")
-      .bind(String(d.nome).trim(), d.telefone || "", String(d.produto).trim(), d.data_inicio || null, d.data_validade || null, d.pedido || "", d.observacoes || "", d.status || "ativo", Number(match[1])).run();
+      .bind(String(d.nome).trim(), d.telefone || "", String(d.produto).trim(), d.data_inicio || null, d.data_validade || null, d.pedido || "", d.observacoes || "", d.status || "ativo", Number(client[1])).run();
     return json({ ok: true });
   }
-  if (match && request.method === "DELETE") {
-    await env.DB.prepare("DELETE FROM clientes WHERE id=?").bind(Number(match[1])).run();
+  if (client && request.method === "DELETE") {
+    await env.DB.prepare("DELETE FROM clientes WHERE id=?").bind(Number(client[1])).run();
     return json({ ok: true });
   }
   if (route === "atendimentos" && request.method === "GET") {
@@ -104,8 +101,7 @@ export async function onRequest({ request, env }) {
   const ticket = route.match(/^atendimentos\/(\d+)$/);
   if (ticket && request.method === "PATCH") {
     const d = await body(request);
-    const allowed = ["pendente", "em atendimento", "resolvido"];
-    if (!d || !allowed.includes(d.status)) return json({ error: "Status inválido." }, 400);
+    if (!d || !["pendente", "em atendimento", "resolvido"].includes(d.status)) return json({ error: "Status inválido." }, 400);
     await env.DB.prepare("UPDATE atendimentos SET status=? WHERE id=?").bind(d.status, Number(ticket[1])).run();
     return json({ ok: true });
   }
