@@ -8,7 +8,8 @@ export async function onRequestPost({ request, env }) {
     return new Response(JSON.stringify({ error: "Origem não permitida." }), { status: 403, headers });
   }
 
-  const key = String(env.OPENAI_API_KEY || "").trim();
+  // Normalize accidental quotes, spaces and line breaks from the Pages secret.
+  const key = String(env.OPENAI_API_KEY || "").trim().replace(/^[\s\"\']+|[\s\"\']+$/g, "").replace(/\s+/g, "");
   if (!key) {
     return new Response(JSON.stringify({ error: "A chave OPENAI_API_KEY não foi encontrada nas variáveis do Pages." }), { status: 503, headers });
   }
