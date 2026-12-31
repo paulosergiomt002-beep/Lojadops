@@ -1,3 +1,16 @@
+export async function onRequestGet({ env }) {
+  const raw = String(env.OPENAI_API_KEY || "");
+  const key = raw.trim().replace(/^(Bearer\\s+)/i, "").replace(/^[\\s"' + "'" + String.raw`\\` + ']+|[\\s"' + "'" + String.raw`\\` + ']+$/g, "").replace(/\\s+/g, "");
+  return new Response(JSON.stringify({
+    service: "LOJA DO PS assistant",
+    route: "available",
+    keyConfigured: Boolean(key),
+    keyFormatValid: /^sk-[A-Za-z0-9_-]+$/.test(key)
+  }), {
+    headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" }
+  });
+}
+
 export async function onRequestPost({ request, env }) {
   const headers = {
     "Content-Type": "application/json; charset=utf-8",
@@ -8,8 +21,15 @@ export async function onRequestPost({ request, env }) {
     return new Response(JSON.stringify({ error: "Origem não permitida." }), { status: 403, headers });
   }
 
-  // Normalize accidental quotes, spaces and line breaks from the Pages secret.
-  const key = String(env.OPENAI_API_KEY || "").trim().replace(/^[\s\"\']+|[\s\"\']+$/g, "").replace(/\s+/g, "");
+  // Normalize the secret before placing it in an HTTP header.
+  const key = String(env.OPENAI_API_KEY || "").trim()
+    .replace(/^(Bearer\\s+)/i, "")
+    .replace(/^[\\s"' + "'" + String.raw`\\` + ']+|[\\s"' + "'" + String.raw`\\` + ']+$/g, "")
+    .replace(/\\s+/g, "");
+  if (!/^sk-[A-Za-z0-9_-]+$/.test(key)) {
+    return new Response(JSON.stringify({ error: "A chave da OpenAI está ausente ou tem formato inválido no Cloudflare Pages." }), { status: 503, headers });
+  }
+
   if (!key) {
     return new Response(JSON.stringify({ error: "A chave OPENAI_API_KEY não foi encontrada nas variáveis do Pages." }), { status: 503, headers });
   }
