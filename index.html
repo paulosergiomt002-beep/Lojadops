@@ -48,8 +48,10 @@ function psNormalize(value){
 }
 function psReplyFor(message){
  const q=psNormalize(message);
- const has=(words)=>words.some(word=>q.includes(word));
- if(!q) return 'Pode mandar sua dúvida. Posso explicar os serviços, instalação e compatibilidade dos aparelhos.';
+ const has=(words)=>words.some(word=>q.includes(psNormalize(word)));
+ if(!q) return 'Pode escrever sua dúvida. Estou aqui para ajudar com os serviços da LOJA DO PS.';
+ if(has(['tudo','todos os serviços','todos os produtos','me explica','explique tudo','o que vocês oferecem','o que tem na loja','quero conhecer','quero saber mais','conversamos','sobre a loja']))
+  return 'Claro! Vou apresentar tudo com calma. 😊\\n\\n📺 **UniTV Free:** opção para TV Box e Android TV compatíveis. O Full TV Play é o ativador usado com a UniTV Free, não um serviço separado.\\n\\n🎬 **YouCine:** aplicativo de entretenimento com filmes, séries, animes e desenhos. O catálogo e a compatibilidade podem variar conforme a versão e o aparelho.\\n\\n📡 **TV Express:** oferece categorias de TV ao vivo, esportes, filmes, séries, notícias e conteúdo infantil. Não tenho uma lista atualizada de canais para prometer canais específicos.\\n\\n✨ **Prime Lux:** créditos de 1, 2, 6 ou até 12 meses, com compatibilidade que depende do aparelho e do player disponível. Pode envolver Smart TVs, Roku e computadores compatíveis.\\n\\nTambém posso ajudar com instalação e escolha do aparelho. Qual desses serviços você quer conhecer primeiro?';
  if(has(['preco','valor','quanto custa','promocao','pix','pagamento','comprar','renovar','assinatura','contratar','pedido','comprovante']))
   return 'Claro! Posso explicar os serviços e ajudar você a escolher. Para consultar valores atualizados, pagamento, renovação ou confirmar um pedido, o atendimento humano da LOJA DO PS precisa verificar as informações. Não envie senhas, códigos de ativação nem dados bancários aqui.';
  if(has(['codigo','ativacao','ativador','full tv','fulltv']))
@@ -72,7 +74,7 @@ function psReplyFor(message){
   return 'Olá! Eu sou o PS, assistente virtual da LOJA DO PS. 😊 Posso explicar UniTV Free, YouCine, TV Express e Prime Lux, além de ajudar com dúvidas de instalação e compatibilidade. O que você gostaria de saber?';
  if(has(['suporte','atendente','humano','pessoa','falar com alguem']))
   return 'Claro! Para compra, pagamento, renovação ou uma situação que precise de análise, o atendimento humano da LOJA DO PS deve continuar com você. Conte brevemente qual é o assunto, sem incluir senhas, códigos ou dados bancários.';
- return 'Quero ajudar! Posso responder sobre UniTV Free, Full TV Play, YouCine, TV Express, Prime Lux, instalação e compatibilidade. Se a dúvida for sobre instalação, diga a marca e o modelo do aparelho. Se for preço ou pagamento, a equipe da loja confirma os dados atualizados.';
+ return 'Entendi sua pergunta! Posso ajudar com informações sobre UniTV Free, Full TV Play, YouCine, TV Express e Prime Lux, além de instalação, compatibilidade e suporte. Se você me disser o nome do serviço ou o aparelho que usa, explico o próximo passo. Também posso apresentar todos os serviços de uma vez.';
 }
 function askPS(message){
  psReply.style.display='block';
