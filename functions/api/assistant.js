@@ -4,7 +4,8 @@ export async function onRequestPost({ request, env }) {
     "Cache-Control": "no-store"
   };
 
-  if (!env.OPENAI_API_KEY) {
+  const apiKey = String(env.OPENAI_API_KEY || "").trim().replace(/^Bearer\s+/i, "").replace(/^["']|["']$/g, "");
+  if (!apiKey) {
     return new Response(JSON.stringify({ error: "A chave da API ainda não está configurada no ambiente de produção." }), { status: 503, headers });
   }
 
@@ -43,7 +44,7 @@ Regras:
     const apiResponse = await fetch("https://api.openai.com/v1/responses", {
       method: "POST",
       headers: {
-        "Authorization": `Bearer ${env.OPENAI_API_KEY}`,
+        "Authorization": `Bearer ${apiKey}`,
         "Content-Type": "application/json"
       },
       body: JSON.stringify({
@@ -71,7 +72,8 @@ Regras:
     }
 
     return new Response(JSON.stringify({ answer }), { status: 200, headers });
-  } catch {
-    return new Response(JSON.stringify({ error: "Não foi possível conectar à IA neste momento." }), { status: 502, headers });
+  } catch (error) {
+    const detail = error instanceof Error ? `${error.name}: ${error.message}` : String(error);
+    return new Response(JSON.stringify({ error: `Falha na conexão com a IA (${detail}).` }), { status: 502, headers });
   }
 }
