@@ -1,6 +1,8 @@
 export async function onRequestGet({ env }) {
-  const raw = String(env.OPENAI_API_KEY || "");
-  const key = raw.trim().replace(/^(Bearer\\s+)/i, "").replace(/^[\\s"' + "'" + String.raw`\\` + ']+|[\\s"' + "'" + String.raw`\\` + ']+$/g, "").replace(/\\s+/g, "");
+  const key = String(env.OPENAI_API_KEY || "").trim()
+    .replace(/^Bearer\s+/i, "")
+    .replace(/^["']|["']$/g, "")
+    .replace(/\s+/g, "");
   return new Response(JSON.stringify({
     service: "LOJA DO PS assistant",
     route: "available",
@@ -23,9 +25,9 @@ export async function onRequestPost({ request, env }) {
 
   // Normalize the secret before placing it in an HTTP header.
   const key = String(env.OPENAI_API_KEY || "").trim()
-    .replace(/^(Bearer\\s+)/i, "")
-    .replace(/^[\\s"' + "'" + String.raw`\\` + ']+|[\\s"' + "'" + String.raw`\\` + ']+$/g, "")
-    .replace(/\\s+/g, "");
+    .replace(/^Bearer\s+/i, "")
+    .replace(/^["']|["']$/g, "")
+    .replace(/\s+/g, "");
   if (!/^sk-[A-Za-z0-9_-]+$/.test(key)) {
     return new Response(JSON.stringify({ error: "A chave da OpenAI está ausente ou tem formato inválido no Cloudflare Pages." }), { status: 503, headers });
   }
