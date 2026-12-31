@@ -50,7 +50,7 @@ async function askPS(message){
   const data=await response.json();
   if(!response.ok) throw new Error(data.error||'Não foi possível responder.');
   psReply.textContent=data.answer; psStatus.textContent='Assistente virtual da LOJA DO PS. Pagamentos e confirmações são tratados pela equipe da loja.';
- }catch(error){psReply.textContent='Não consegui acessar a inteligência artificial neste momento. Tente novamente em instantes.';psStatus.textContent='Se o problema continuar, avise a equipe da LOJA DO PS.';}
+ }catch(error){psReply.textContent='Falha no assistente: '+(error?.message||'erro desconhecido')+' Se persistir, envie esta mensagem à equipe da LOJA DO PS.';psStatus.textContent='O PS não conseguiu concluir a conexão com a IA.';}
 }
 psForm.addEventListener('submit',event=>{event.preventDefault();const message=psInput.value.trim();if(!message)return;psInput.value='';askPS(message);});
 document.querySelectorAll('[data-ps-topic]').forEach(button=>button.addEventListener('click',()=>{const questions={instalacao:'Como faço para instalar a UniTV Free e qual é o papel do Full TV Play?',canais:'Quais canais estão disponíveis na TV Express?',filmes:'Como funciona o YouCine?',series:'O YouCine tem séries, animes e desenhos?',funciona:'Explique como funcionam os quatro serviços da LOJA DO PS.',comprar:'Quero comprar ou falar com o suporte.',codigo:'O que é o Full TV Play e como funciona o código de ativação?',dispositivos:'Quais dispositivos são compatíveis com cada serviço?'};askPS(questions[button.dataset.psTopic]||'Como funciona esse serviço?');}));
