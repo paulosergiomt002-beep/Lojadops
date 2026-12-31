@@ -64,13 +64,13 @@ export async function onRequest({ request, env }) {
 
   if (route === "assistant" && request.method === "GET") {
     const rawKey = String(env.OPENAI_API_KEY || "");
-    const key = rawKey.trim().replace(/^Bearer\\s+/i, "").replace(/^["']|["']$/g, "").replace(/[^A-Za-z0-9_-]/g, "");
+    const key = rawKey.trim().replace(/^Bearer\s+/i, "").replace(/^["']|["']$/g, "").replace(/[^A-Za-z0-9_-]/g, "");
     return json({ ok: true, route: "assistant", keyConfigured: rawKey.length > 0, keyFormatValid: key.startsWith("sk-") && key.length > 20 });
   }
 
   if (route === "assistant" && request.method === "POST") {
     const rawKey = String(env.OPENAI_API_KEY || "");
-    const key = rawKey.trim().replace(/^Bearer\\s+/i, "").replace(/^["']|["']$/g, "").replace(/[^A-Za-z0-9_-]/g, "");
+    const key = rawKey.trim().replace(/^Bearer\s+/i, "").replace(/^["']|["']$/g, "").replace(/[^A-Za-z0-9_-]/g, "");
     if (!key.startsWith("sk-") || key.length < 20) return json({ error: "A chave da IA não foi encontrada ou está em formato inválido nas variáveis do Pages." }, 503);
     const data = await body(request);
     const message = typeof data?.message === "string" ? data.message.trim().slice(0, 1500) : "";
@@ -80,13 +80,10 @@ Informações: UniTV Free é destinada a TV Box e Android TV compatíveis. Full 
 Não invente preços, promoções, estoque, canais, títulos, prazos, garantias, disponibilidade, compatibilidade ou status de pagamento. Pergunte o modelo do aparelho quando necessário. Nunca peça senhas, códigos de ativação ou dados bancários. Para compra, pagamento, renovação e confirmação, encaminhe ao atendimento humano da LOJA DO PS. Não encaminhe para Telegram. Não afirme licenças sem confirmação. Responda de forma natural e breve.`;
     let stage = "preparando a requisição";
     try {
-      const headers = new Headers();
-      headers.set("Authorization", "Bearer " + key);
-      headers.set("Content-Type", "application/json");
       stage = "conectando à OpenAI";
       const upstream = await fetch("https://api.openai.com/v1/chat/completions", {
         method: "POST",
-        headers,
+        headers: { "Authorization": "Bearer " + key, "Content-Type": "application/json" },
         body: JSON.stringify({ model: "gpt-4.1-mini", temperature: 0.4, max_tokens: 500, messages: [{ role: "system", content: system }, { role: "user", content: message }] })
       });
       stage = "lendo a resposta da OpenAI";
