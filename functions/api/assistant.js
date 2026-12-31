@@ -4,7 +4,7 @@ export async function onRequestPost({ request, env }) {
     "Cache-Control": "no-store"
   };
 
-  const apiKey = String(env.OPENAI_API_KEY || "").trim().replace(/^Bearer\s+/i, "").replace(/^["']|["']$/g, "");
+  const apiKey = String(env.OPENAI_API_KEY || "").trim().replace(/^Bearer /i, "").split("").filter(ch => ch !== " " && ch !== "\n" && ch !== "\r" && ch !== "\t").join("");
   if (!apiKey) {
     return new Response(JSON.stringify({ error: "A chave da API ainda não está configurada no ambiente de produção." }), { status: 503, headers });
   }
