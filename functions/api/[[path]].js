@@ -64,18 +64,29 @@ export async function onRequest({ request, env }) {
 
   if (route === "assistant" && request.method === "GET") {
     const rawKey = String(env.OPENAI_API_KEY || "");
-    const key = rawKey.trim().replace(/^Bearer\s+/i, "").replace(/^["']|["']$/g, "").replace(/[^A-Za-z0-9_-]/g, "");
-    const base = { ok: true, route: "assistant", build: "ps-livecheck-1", keyConfigured: rawKey.length > 0, keyFormatValid: key.startsWith("sk-") && key.length > 20 };
+    const key = rawKey.trim().replace(/^Bearer\\s+/i, "").replace(/^["']|["']$/g, "").replace(/[^A-Za-z0-9_-]/g, "");
+    const base = { ok: true, route: "assistant", build: "ps-livecheck-2", keyConfigured: rawKey.length > 0, keyFormatValid: key.startsWith("sk-") && key.length > 20 };
     if (!base.keyFormatValid) return json({ ...base, upstream: "not-tested" });
     try {
-      const check = await fetch("https://api.openai.com/v1/models", {
-        method: "GET",
-        headers: { "Authorization": "Bearer " + key }
+      const probe = await fetch("https://api.openai.com/v1/chat/completions", {
+        method: "POST",
+        headers: { "Authorization": "Bearer " + key, "Content-Type": "application/json" },
+        body: JSON.stringify({
+          model: "gpt-4.1-mini",
+          messages: [{ role: "user", content: "Responda apenas: OK" }],
+          max_tokens: 8
+        })
       });
-      const payload = await check.json().catch(() => ({}));
-      return json({ ...base, upstream: check.status, authenticated: check.ok, upstreamError: check.ok ? null : (payload?.error?.message || "A API recusou a autenticação.") });
+      const payload = await probe.json().catch(() => ({}));
+      return json({
+        ...base,
+        chatStatus: probe.status,
+        chatAccepted: probe.ok,
+        chatError: probe.ok ? null : (payload?.error?.message || "A chamada de geração foi recusada."),
+        responseReceived: Boolean(payload?.choices?.[0]?.message?.content)
+      });
     } catch (error) {
-      return json({ ...base, upstream: "fetch-failed", diagnostic: error instanceof Error ? error.message : String(error) }, 502);
+      return json({ ...base, chatStatus: "fetch-failed", chatError: error instanceof Error ? error.message : String(error) }, 502);
     }
   }
 
