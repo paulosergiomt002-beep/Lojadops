@@ -43,14 +43,41 @@ psOpen.addEventListener('click',()=>togglePS(!psChat.classList.contains('open'))
 document.getElementById('psClose').addEventListener('click',()=>togglePS(false));
 const psAnswers={instalacao:'Para a UniTV Free, o Full TV Play é somente o aplicativo ativador. Instale-o na TV Box ou Android TV compatível, abra o ativador e informe o código individual de 12 dígitos recebido no atendimento.',unitv:'A UniTV Free é o serviço de entretenimento. O Full TV Play é apenas o aplicativo ativador usado para inserir o código e acessar a UniTV Free; ele não é outro streaming.',youcine:'O YouCine é um aplicativo de entretenimento com categorias de filmes, séries, animes e desenhos. A disponibilidade e a compatibilidade dependem da versão e do dispositivo.',tvexpress:'A TV Express é apresentada com categorias de televisão ao vivo, esportes, filmes, séries, notícias e conteúdo infantil. A grade disponível deve ser confirmada com o atendimento.',primelux:'O Prime Lux é um painel de créditos, com períodos de 1, 2, 6 e até 12 meses. É especialmente voltado a Smart TVs Samsung e LG, Roku e outros aparelhos compatíveis, além de computadores. A LOJA DO PS orienta sobre players e instalação, incluindo ZINK ONE pelo Media Station X quando compatível.',canais:'A grade pode variar conforme a versão e o pacote disponível. Posso explicar as opções gerais, mas a equipe precisa confirmar canais específicos antes da contratação.',filmes:'O catálogo e os títulos disponíveis podem variar conforme o serviço e a versão do aplicativo.',series:'A disponibilidade de séries depende do catálogo e da versão do serviço.',funciona:'Converse com o atendimento para confirmar compatibilidade, condições e orientações antes de contratar.',comprar:'Posso explicar os serviços e tirar suas dúvidas. Para valores finais, pagamento, renovação ou confirmação de pagamento, vou encaminhar sua solicitação para um atendente humano da LOJA DO PS. Não envie dados bancários ou senhas por aqui.',codigo:'O código de 12 dígitos é utilizado no Full TV Play, que funciona apenas como ativador da UniTV Free. Não compartilhe seu código.',dispositivos:'A compatibilidade varia por serviço e aparelho. UniTV Free: TV Box e Android TV compatíveis. YouCine e TV Express: consulte a versão disponível. Prime Lux: opções para Smart TVs Samsung e LG, Roku e outros dispositivos, além de computadores; confirme o player adequado com o atendimento.'};
 const psInput=document.getElementById('psInput'),psForm=document.getElementById('psForm'),psStatus=document.getElementById('psStatus'),psReply=document.getElementById('psReply');
-async function askPS(message){
- psReply.style.display='block'; psReply.textContent='PS está pensando...'; psStatus.textContent='Conectando ao assistente...';
- try{
-  const response=await fetch('/api/assistant',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message})});
-  const data=await response.json();
-  if(!response.ok) throw new Error(data.error||'Não foi possível responder.');
-  psReply.textContent=data.answer; psStatus.textContent='Assistente virtual da LOJA DO PS. Pagamentos e confirmações são tratados pela equipe da loja.';
- }catch(error){psReply.textContent='Falha no assistente: '+(error?.message||'erro desconhecido')+' Se persistir, envie esta mensagem à equipe da LOJA DO PS.';psStatus.textContent='O PS não conseguiu concluir a conexão com a IA.';}
+function psNormalize(value){
+ return String(value||'').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase().replace(/[^a-z0-9\\s]/g,' ').replace(/\\s+/g,' ').trim();
+}
+function psReplyFor(message){
+ const q=psNormalize(message);
+ const has=(words)=>words.some(word=>q.includes(word));
+ if(!q) return 'Pode mandar sua dúvida. Posso explicar os serviços, instalação e compatibilidade dos aparelhos.';
+ if(has(['preco','valor','quanto custa','promocao','pix','pagamento','comprar','renovar','assinatura','contratar','pedido','comprovante']))
+  return 'Claro! Posso explicar os serviços e ajudar você a escolher. Para consultar valores atualizados, pagamento, renovação ou confirmar um pedido, o atendimento humano da LOJA DO PS precisa verificar as informações. Não envie senhas, códigos de ativação nem dados bancários aqui.';
+ if(has(['codigo','ativacao','ativador','full tv','fulltv']))
+  return 'O Full TV Play é o ativador utilizado com a UniTV Free; não é um serviço de streaming separado. Não compartilhe seu código de ativação no chat. Se tiver dificuldade com ele, descreva o que aparece na tela, sem enviar o código.';
+ if(has(['unitv','uni tv']))
+  return 'A UniTV Free é destinada a TV Box e Android TV compatíveis. O Full TV Play é usado somente como ativador da UniTV Free. A compatibilidade pode variar conforme o aparelho e a versão. Você usa TV Box ou Android TV?';
+ if(has(['prime lux','primelux','prime']))
+  return 'A Prime Lux trabalha com créditos de 1, 2, 6 e até 12 meses. A compatibilidade depende do aparelho e do aplicativo/player disponível. É uma Smart TV Samsung, LG, Roku, outro aparelho ou computador?';
+ if(has(['youcine','you cine']))
+  return 'O YouCine é um aplicativo de entretenimento com filmes, séries, animes e desenhos. O catálogo e a compatibilidade podem variar conforme a versão e o dispositivo. Em qual aparelho você pretende usar?';
+ if(has(['tv express','tvexpress','canais','grade','canal','esporte','noticia']))
+  return 'A TV Express apresenta categorias como TV ao vivo, esportes, filmes, séries, notícias e conteúdo infantil. Não tenho uma grade atualizada para confirmar nomes de canais. Se você disser o que procura, posso orientar sobre o serviço.';
+ if(has(['instal','baixar','configur','media station','zink','zink one']))
+  return 'Posso orientar a instalação, mas preciso saber o aparelho para não indicar um caminho errado. Você está usando TV Box, Android TV, Samsung, LG, Roku ou computador? Não envie senhas nem códigos de ativação.';
+ if(has(['compat','dispositivo','aparelho','smart tv','televisao','tv']))
+  return 'A compatibilidade varia por serviço: UniTV Free é para TV Box e Android TV compatíveis; Prime Lux pode atender algumas Smart TVs, Roku e computadores, conforme o player disponível; YouCine e TV Express dependem da versão e do aparelho. Qual é a marca e o modelo do seu dispositivo?';
+ if(has(['filme','filmes','serie','series','anime','desenho']))
+  return 'Para filmes, séries, animes e desenhos, o YouCine é uma das opções apresentadas pela LOJA DO PS. A disponibilidade do catálogo pode variar. Você quer saber sobre o YouCine ou sobre outro serviço?';
+ if(has(['ola','oi','bom dia','boa tarde','boa noite','tudo bem','quem e voce','quem e']))
+  return 'Olá! Eu sou o PS, assistente virtual da LOJA DO PS. 😊 Posso explicar UniTV Free, YouCine, TV Express e Prime Lux, além de ajudar com dúvidas de instalação e compatibilidade. O que você gostaria de saber?';
+ if(has(['suporte','atendente','humano','pessoa','falar com alguem']))
+  return 'Claro! Para compra, pagamento, renovação ou uma situação que precise de análise, o atendimento humano da LOJA DO PS deve continuar com você. Conte brevemente qual é o assunto, sem incluir senhas, códigos ou dados bancários.';
+ return 'Quero ajudar! Posso responder sobre UniTV Free, Full TV Play, YouCine, TV Express, Prime Lux, instalação e compatibilidade. Se a dúvida for sobre instalação, diga a marca e o modelo do aparelho. Se for preço ou pagamento, a equipe da loja confirma os dados atualizados.';
+}
+function askPS(message){
+ psReply.style.display='block';
+ psReply.textContent=psReplyFor(message);
+ psStatus.textContent='PS • Assistente virtual da LOJA DO PS. Atendimento humano para valores, pagamentos e confirmações.';
 }
 psForm.addEventListener('submit',event=>{event.preventDefault();const message=psInput.value.trim();if(!message)return;psInput.value='';askPS(message);});
 document.querySelectorAll('[data-ps-topic]').forEach(button=>button.addEventListener('click',()=>{const questions={instalacao:'Como faço para instalar a UniTV Free e qual é o papel do Full TV Play?',canais:'Quais canais estão disponíveis na TV Express?',filmes:'Como funciona o YouCine?',series:'O YouCine tem séries, animes e desenhos?',funciona:'Explique como funcionam os quatro serviços da LOJA DO PS.',comprar:'Quero comprar ou falar com o suporte.',codigo:'O que é o Full TV Play e como funciona o código de ativação?',dispositivos:'Quais dispositivos são compatíveis com cada serviço?'};askPS(questions[button.dataset.psTopic]||'Como funciona esse serviço?');}));
