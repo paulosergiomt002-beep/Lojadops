@@ -65,7 +65,18 @@ export async function onRequest({ request, env }) {
   if (route === "assistant" && request.method === "GET") {
     const rawKey = String(env.OPENAI_API_KEY || "");
     const key = rawKey.trim().replace(/^Bearer\s+/i, "").replace(/^["']|["']$/g, "").replace(/[^A-Za-z0-9_-]/g, "");
-    return json({ ok: true, route: "assistant", build: "ps-diag-f95c418", keyConfigured: rawKey.length > 0, keyFormatValid: key.startsWith("sk-") && key.length > 20 });
+    const base = { ok: true, route: "assistant", build: "ps-livecheck-1", keyConfigured: rawKey.length > 0, keyFormatValid: key.startsWith("sk-") && key.length > 20 };
+    if (!base.keyFormatValid) return json({ ...base, upstream: "not-tested" });
+    try {
+      const check = await fetch("https://api.openai.com/v1/models", {
+        method: "GET",
+        headers: { "Authorization": "Bearer " + key }
+      });
+      const payload = await check.json().catch(() => ({}));
+      return json({ ...base, upstream: check.status, authenticated: check.ok, upstreamError: check.ok ? null : (payload?.error?.message || "A API recusou a autenticação.") });
+    } catch (error) {
+      return json({ ...base, upstream: "fetch-failed", diagnostic: error instanceof Error ? error.message : String(error) }, 502);
+    }
   }
 
   if (route === "assistant" && request.method === "POST") {
