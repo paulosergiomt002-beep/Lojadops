@@ -65,7 +65,7 @@ export async function onRequest({ request, env }) {
   if (route === "assistant" && request.method === "GET") {
     const rawKey = String(env.OPENAI_API_KEY || "");
     const key = rawKey.trim().replace(/^Bearer\s+/i, "").replace(/^["']|["']$/g, "").replace(/[^A-Za-z0-9_-]/g, "");
-    return json({ ok: true, route: "assistant", keyConfigured: rawKey.length > 0, keyFormatValid: key.startsWith("sk-") && key.length > 20 });
+    return json({ ok: true, route: "assistant", build: "ps-diag-f95c418", keyConfigured: rawKey.length > 0, keyFormatValid: key.startsWith("sk-") && key.length > 20 });
   }
 
   if (route === "assistant" && request.method === "POST") {
