@@ -62,31 +62,41 @@ export async function onRequest({ request, env }) {
   if (route === "me" && request.method === "GET") return validSession(request, env) ? json({ authenticated: true, email: env.ADMIN_EMAIL }) : json({ authenticated: false }, 401);
 
 
+  if (route === "assistant" && request.method === "GET") {
+    const rawKey = String(env.OPENAI_API_KEY || "");
+    const key = rawKey.trim().replace(/^Bearer\\s+/i, "").replace(/^["']|["']$/g, "").replace(/[^A-Za-z0-9_-]/g, "");
+    return json({ ok: true, route: "assistant", keyConfigured: rawKey.length > 0, keyFormatValid: key.startsWith("sk-") && key.length > 20 });
+  }
+
   if (route === "assistant" && request.method === "POST") {
-    const key = String(env.OPENAI_API_KEY || "").trim()
-      .replace(/^Bearer\s+/i, "")
-      .replace(/^["']|["']$/g, "")
-      .replace(/\s+/g, "");
-    if (!/^sk-[A-Za-z0-9_-]+$/.test(key)) return json({ error: "A chave da IA não está configurada corretamente no Pages." }, 503);
+    const rawKey = String(env.OPENAI_API_KEY || "");
+    const key = rawKey.trim().replace(/^Bearer\\s+/i, "").replace(/^["']|["']$/g, "").replace(/[^A-Za-z0-9_-]/g, "");
+    if (!key.startsWith("sk-") || key.length < 20) return json({ error: "A chave da IA não foi encontrada ou está em formato inválido nas variáveis do Pages." }, 503);
     const data = await body(request);
     const message = typeof data?.message === "string" ? data.message.trim().slice(0, 1500) : "";
     if (!message) return json({ error: "Digite uma pergunta para o PS." }, 400);
     const system = `Você é PS, assistente virtual da LOJA DO PS. Fale em português brasileiro, com simpatia, clareza e objetividade.
 Informações: UniTV Free é destinada a TV Box e Android TV compatíveis. Full TV Play é somente o ativador da UniTV Free. YouCine é um aplicativo de entretenimento; catálogo e compatibilidade variam. TV Express apresenta categorias de TV ao vivo, esportes, filmes, séries, notícias e infantil, mas a grade precisa ser confirmada. Prime Lux oferece créditos de 1, 2, 6 e até 12 meses; a compatibilidade depende do aparelho. ZINK ONE pelo Media Station X pode ser uma opção em aparelhos compatíveis.
 Não invente preços, promoções, estoque, canais, títulos, prazos, garantias, disponibilidade, compatibilidade ou status de pagamento. Pergunte o modelo do aparelho quando necessário. Nunca peça senhas, códigos de ativação ou dados bancários. Para compra, pagamento, renovação e confirmação, encaminhe ao atendimento humano da LOJA DO PS. Não encaminhe para Telegram. Não afirme licenças sem confirmação. Responda de forma natural e breve.`;
+    let stage = "preparando a requisição";
     try {
+      const headers = new Headers();
+      headers.set("Authorization", "Bearer " + key);
+      headers.set("Content-Type", "application/json");
+      stage = "conectando à OpenAI";
       const upstream = await fetch("https://api.openai.com/v1/chat/completions", {
         method: "POST",
-        headers: { "Authorization": "Bearer " + key, "Content-Type": "application/json" },
+        headers,
         body: JSON.stringify({ model: "gpt-4.1-mini", temperature: 0.4, max_tokens: 500, messages: [{ role: "system", content: system }, { role: "user", content: message }] })
       });
+      stage = "lendo a resposta da OpenAI";
       const result = await upstream.json().catch(() => ({}));
       if (!upstream.ok) return json({ error: result?.error?.message || ("OpenAI respondeu HTTP " + upstream.status + ".") }, 502);
       const answer = result?.choices?.[0]?.message?.content?.trim();
       if (!answer) return json({ error: "A IA não retornou uma resposta." }, 502);
       return json({ answer });
     } catch (error) {
-      return json({ error: "Falha ao conectar com a IA: " + (error instanceof Error ? error.message : String(error)) }, 502);
+      return json({ error: "Erro ao " + stage + ": " + (error instanceof Error ? error.message : String(error)) }, 502);
     }
   }
 
