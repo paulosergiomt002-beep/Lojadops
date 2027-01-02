@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+<defs><linearGradient id="b" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#07152e"/><stop offset="1" stop-color="#020711"/></linearGradient><linearGradient id="c" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#00d8ff"/><stop offset="1" stop-color="#1768ff"/></linearGradient></defs>
+<rect width="256" height="256" rx="48" fill="url(#b)"/>
+<circle cx="128" cy="112" r="91" fill="none" stroke="#087fff" stroke-width="3" opacity=".55"/>
+<path d="M34 155 Q128 36 222 155" fill="none" stroke="#00d8ff" stroke-width="3" opacity=".5"/>
+<text x="128" y="130" text-anchor="middle" font-family="Arial,sans-serif" font-size="91" font-weight="900" font-style="italic" fill="url(#c)">PS</text>
+<path d="M58 164 H198" stroke="#00cfff" stroke-width="3" stroke-linecap="round"/>
+<text x="128" y="194" text-anchor="middle" font-family="Arial,sans-serif" font-size="22" font-weight="900" fill="#fff">LOJA DO PS</text>
+<text x="128" y="218" text-anchor="middle" font-family="Arial,sans-serif" font-size="11" font-weight="700" letter-spacing="1" fill="#00d8ff">ENTRETENIMENTO ONLINE</text>
+</svg>
